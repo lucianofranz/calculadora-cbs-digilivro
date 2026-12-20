@@ -71,15 +71,19 @@
   .divider { height: 1px; background: var(--line); margin: 18px 0; }
 
   /* Highlights */
-  .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
-  @media (max-width: 640px) { .hero { grid-template-columns: 1fr; } }
-  .big { border-radius: var(--radius); padding: 22px 24px; color: #fff; box-shadow: var(--shadow); }
+  .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  @media (max-width: 640px) { .hero { grid-template-columns: 1fr 1fr; gap: 10px; } }
+  .big { border-radius: 14px; padding: 14px 18px; color: #fff; box-shadow: var(--shadow); min-width: 0; }
   .big.scm { background: var(--brand); color: #0b1a0d; }
   .big.imune { background: #111; color: #fff; }
   .big.imune .lbl { color: var(--brand); opacity: 1; }
-  .big .lbl { font-size: 15px; font-weight: 600; opacity: .9; text-transform: uppercase; letter-spacing: .03em; }
-  .big .val { font-size: clamp(48px, 6.2vw, 64px); font-weight: 800; line-height: 1.1; margin: 6px 0 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-  .big .note { font-size: 14px; opacity: .85; }
+  .big.cbs { background: #C62828; color: #fff; }
+  .big.cbs.rec { background: #1d4ed8; }
+  .big.total { background: #1d4ed8; color: #fff; }
+  .big .lbl { font-size: 12.5px; font-weight: 700; opacity: .92; text-transform: uppercase; letter-spacing: .03em; }
+  .big .val { font-size: clamp(28px, 3.8vw, 38px); font-weight: 800; line-height: 1.1; margin: 4px 0 3px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; white-space: nowrap; }
+  .big .note { font-size: 12.5px; opacity: .88; }
+  @media (max-width: 400px) { .big { padding: 12px 14px; } .big .lbl, .big .note { font-size: 11px; } }
 
   /* Result blocks */
   .blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -200,6 +204,16 @@
           <div class="lbl">Valor do item imune na nota</div>
           <div class="val" id="o-imune">R$ 0,00</div>
           <div class="note">Sem CBS e IBS</div>
+        </div>
+        <div class="big cbs" id="card-cbs">
+          <div class="lbl" id="o-cbs-lbl">CBS a pagar</div>
+          <div class="val" id="o-cbs-big">R$ 0,00</div>
+          <div class="note" id="o-cbs-note">Débito − crédito</div>
+        </div>
+        <div class="big total">
+          <div class="lbl">Total do plano (preço final)</div>
+          <div class="val" id="o-total-big">R$ 0,00</div>
+          <div class="note">SCM + imune + CBS + IBS</div>
         </div>
       </div>
 
@@ -351,6 +365,11 @@
     $("o-deb").textContent = money(c.cbs);
     $("o-cred").textContent = money(c.cred);
     $("o-cbsrec").textContent = money(c.cbsRec);
+    $("o-cbs-big").textContent = money(Math.abs(c.cbsRec));
+    $("o-cbs-lbl").textContent = c.cbsRec < -0.004 ? "CBS a receber" : "CBS a pagar";
+    $("card-cbs").classList.toggle("rec", c.cbsRec < -0.004);
+    $("o-cbs-note").textContent = "Débito " + money(c.cbs) + " − crédito " + money(c.cred);
+    $("o-total-big").textContent = money(c.total);
     $("o-pill").innerHTML = c.cbsRec > 0.004 ? '<span class="pill pay">a pagar</span>' : (c.cbsRec < -0.004 ? '<span class="pill rec">a receber</span>' : "");
     $("o-ibsrec").textContent = money(c.ibs);
     $("o-trib").textContent = money(c.trib);
